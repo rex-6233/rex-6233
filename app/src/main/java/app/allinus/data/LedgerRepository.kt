@@ -240,8 +240,11 @@ class LedgerRepository(private val db: AppDatabase) {
     }
 
     suspend fun handleNotification(packageName: String, title: String, text: String, postedAt: Long, rawKey: String) {
-        dao.captureByKey(rawKey)?.let { return }
-        dao.txBySourceKey(rawKey)?.let { return }
+        val latest = dao.latestCaptureForKey(rawKey)
+        if (latest != null && latest.title == title && latest.text == text) return
+        val captureKey = if (latest == null) rawKey else "$rawKey#$postedAt#${(title + text).hashCode()}"
+        dao.captureByKey(captureKey)?.let { return }
+        dao.txBySourceKey(captureKey)?.let { return }
         val enabled = dao.sources().firstOrNull { it.packageName == packageName }?.enabled ?: false
         if (!enabled) return
         val parsed = NotificationParser.parse(title, text)
@@ -259,7 +262,7 @@ class LedgerRepository(private val db: AppDatabase) {
             direction = parsed.direction?.name,
             suggestedAccountId = account?.id,
             status = CaptureStatus.PENDING,
-            rawKey = rawKey,
+            rawKey = captureKey,
         )
         if (parsed.confident && account != null && !duplicate && parsed.currency == "HKD") {
             val posted = postParsed(capture, parsed.direction!!, account, parsed.looksLikeTransfer, parsed.looksLikeSalary, parsed.looksLikeRepayment)

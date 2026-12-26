@@ -28,4 +28,21 @@ class NotificationParserTest {
         val parsed = NotificationParser.parse("恒生", "你有一項信用卡交易")
         assertFalse(parsed.confident)
     }
+
+    @Test
+    fun parsesSmartOctopusAndIgnoresBalance() {
+        val parsed = NotificationParser.parse("Smart Octopus", "HK$3.2 港鐵\n餘額 HK$59.4")
+        assertEquals(320L, parsed.amountCents)
+        assertEquals(TxDirection.OUT, parsed.direction)
+        assertEquals("港鐵", parsed.merchant)
+        assertTrue(parsed.confident)
+    }
+
+    @Test
+    fun parsesSmartOctopusWhenPaymentIsInTitle() {
+        val parsed = NotificationParser.parse("Smart Octopus HK$3.2 港鐵", "餘額 HK$59.4")
+        assertEquals(320L, parsed.amountCents)
+        assertEquals("港鐵", parsed.merchant)
+        assertTrue(parsed.confident)
+    }
 }

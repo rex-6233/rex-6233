@@ -32,8 +32,8 @@ object Money {
 
     fun format(cents: Long, currency: String = "HKD"): String {
         val amount = centsToPlain(kotlin.math.abs(cents))
-        val signed = if (cents < 0) "-$amount" else amount
-        return if (currency.equals("HKD", ignoreCase = true)) signed else "$currency $signed"
+        val body = if (currency.equals("HKD", ignoreCase = true)) "$$amount" else "$currency $$amount"
+        return if (cents < 0) "-$body" else body
     }
 
     fun roundHalfUpCents(value: BigDecimal): Long =

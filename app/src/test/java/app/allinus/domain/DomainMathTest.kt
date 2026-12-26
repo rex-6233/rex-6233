@@ -44,8 +44,9 @@ class DomainMathTest {
 
     @Test
     fun moneyFormatsWithoutHkdPrefix() {
-        assertEquals("277.20", Money.format(27_720L))
-        assertEquals("USD 12.30", Money.format(1_230L, "USD"))
+        assertEquals("$277.20", Money.format(27_720L))
+        assertEquals("USD $12.30", Money.format(1_230L, "USD"))
+        assertEquals("-$3.20", Money.format(-320L))
         assertEquals(8_150L, Money.parseToCents("81.5"))
     }
 }

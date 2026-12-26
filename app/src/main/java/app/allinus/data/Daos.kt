@@ -123,6 +123,9 @@ interface AppDao {
     @Query("SELECT * FROM captures WHERE rawKey = :key LIMIT 1")
     suspend fun captureByKey(key: String): CaptureEntity?
 
+    @Query("SELECT * FROM captures WHERE rawKey = :key OR rawKey LIKE :key || '#%' ORDER BY id DESC LIMIT 1")
+    suspend fun latestCaptureForKey(key: String): CaptureEntity?
+
     @Insert
     suspend fun insertCapture(capture: CaptureEntity): Long
 
