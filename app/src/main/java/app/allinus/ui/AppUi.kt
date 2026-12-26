@@ -41,6 +41,9 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -506,7 +509,11 @@ private fun LedgerScreen(repository: LedgerRepository, onOpenNotificationAccess:
                 Row(Modifier.padding(14.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column {
                         Text("${tx.category}  ${tx.merchant}")
+                        val whenText = Instant.ofEpochMilli(tx.occurredAt)
+                            .atZone(java.time.ZoneId.of("Asia/Hong_Kong"))
+                            .format(DateTimeFormatter.ofPattern("d MMM yyyy  HH:mm", java.util.Locale.ENGLISH))
                         Text("$account  ${tx.type}", color = Color(0xFFBDBDBD))
+                        Text(whenText, color = Color(0xFFBDBDBD))
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(Money.format(tx.amountCents, tx.currency))
@@ -791,36 +798,52 @@ private fun EventDialog(
 
 @Composable
 private fun TxDialog(accounts: List<AccountEntity>, onDismiss: () -> Unit, onSave: (TxEntity) -> Unit) {
+    val zone = java.time.ZoneId.of("Asia/Hong_Kong")
+    val now = LocalDateTime.now(zone)
     var amount by remember { mutableStateOf("") }
     var type by remember { mutableStateOf(TxType.EXPENSE) }
     var accountId by remember { mutableStateOf(accounts.firstOrNull()?.id ?: 0L) }
-    var counterId by remember { mutableStateOf(accounts.getOrNull(1)?.id) }
+    var counterId by remember { mutableStateOf(accounts.getOrNull(1)?.id ?: accounts.firstOrNull()?.id) }
     var category by remember { mutableStateOf("其他") }
     var merchant by remember { mutableStateOf("") }
+    var date by remember { mutableStateOf(now.toLocalDate()) }
+    var time by remember { mutableStateOf(now.toLocalTime().withSecond(0).withNano(0)) }
+    val accountName = accounts.firstOrNull { it.id == accountId }?.name.orEmpty()
+    val counterName = accounts.firstOrNull { it.id == counterId }?.name.orEmpty()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("手動記帳") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(TxType.EXPENSE, TxType.INCOME, TxType.TRANSFER).forEach {
-                        FilterChip(type == it, { type = it }, label = { Text(it.name) })
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(TxType.EXPENSE, TxType.INCOME, TxType.TRANSFER).forEach { option ->
+                        val selected = type == option
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (selected) Color.White else Color(0xFF2A2A2A))
+                                .clickable { type = option }
+                                .padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(option.name, color = if (selected) Color.Black else Color.White)
+                        }
                     }
                 }
-                OutlinedTextField(amount, { amount = it }, label = { Text("金額") }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(merchant, { merchant = it }, label = { Text("商戶／備註") }, modifier = Modifier.fillMaxWidth())
-                Text("戶口")
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    accounts.forEach { FilterChip(accountId == it.id, { accountId = it.id }, label = { Text(it.name) }) }
+                OutlinedTextField(amount, { amount = it }, label = { Text("金額") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(merchant, { merchant = it }, label = { Text("商戶／備註") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                DateField(date) { date = it }
+                TimeField(time) { time = it }
+                SelectField("戶口", accountName, accounts.map { it.name }) { name ->
+                    accountId = accounts.first { it.name == name }.id
                 }
                 if (type == TxType.TRANSFER) {
-                    Text("轉入戶口")
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        accounts.forEach { FilterChip(counterId == it.id, { counterId = it.id }, label = { Text(it.name) }) }
+                    SelectField("轉入戶口", counterName, accounts.map { it.name }) { name ->
+                        counterId = accounts.first { it.name == name }.id
                     }
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LedgerRepository.categories.forEach { FilterChip(category == it, { category = it }, label = { Text(it) }) }
+                } else {
+                    SelectField("類別", category, LedgerRepository.categories) { category = it }
                 }
             }
         },
@@ -835,13 +858,39 @@ private fun TxDialog(accounts: List<AccountEntity>, onDismiss: () -> Unit, onSav
                         counterAccountId = if (type == TxType.TRANSFER) counterId else null,
                         category = if (type == TxType.TRANSFER) "轉帳" else category,
                         merchant = merchant,
-                        occurredAt = System.currentTimeMillis(),
+                        occurredAt = LocalDateTime.of(date, time).atZone(zone).toInstant().toEpochMilli(),
                     ),
                 )
             }) { Text("入帳") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
     )
+}
+
+@Composable
+private fun SelectField(label: String, value: String, options: List<String>, onSelect: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = {
+                        onSelect(option)
+                        expanded = false
+                    },
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -998,7 +1047,7 @@ private fun PayslipDialog(
 private fun DateField(value: LocalDate, onChange: (LocalDate) -> Unit) {
     var open by remember { mutableStateOf(false) }
     OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
-        Text("日期  ${value}")
+        Text("日期  ${value.format(DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.ENGLISH))}")
     }
     if (open) {
         val state = rememberDatePickerState(
