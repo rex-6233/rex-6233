@@ -195,6 +195,13 @@ class LedgerRepository(private val db: AppDatabase) {
         dao.deleteTx(id)
     }
 
+    suspend fun updateTransaction(tx: TxEntity) {
+        val old = dao.allTx().firstOrNull { it.id == tx.id } ?: return
+        applyTx(old, reverse = true)
+        dao.updateTx(tx)
+        applyTx(tx, reverse = false)
+    }
+
     suspend fun reconcileBalance(accountId: Long, actualCents: Long, note: String) {
         val account = dao.account(accountId) ?: return
         val delta = actualCents - account.balanceCents
