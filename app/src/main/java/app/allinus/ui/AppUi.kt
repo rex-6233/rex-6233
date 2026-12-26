@@ -879,7 +879,7 @@ private fun SelectField(label: String, value: String, options: List<String>, onS
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 360.dp)
+                        .heightIn(max = 560.dp)
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
