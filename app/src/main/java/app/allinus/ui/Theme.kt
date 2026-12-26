@@ -1,9 +1,15 @@
 package app.allinus.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import app.allinus.R
 
 private val Colors = darkColorScheme(
     primary = Color.White,
@@ -38,7 +44,36 @@ private val Colors = darkColorScheme(
     scrim = Color.Black,
 )
 
+private val AppFont = FontFamily(
+    Font(R.font.noto_sans_hk_regular, FontWeight.Normal),
+    Font(R.font.noto_sans_hk_medium, FontWeight.Medium),
+    Font(R.font.noto_sans_hk_medium, FontWeight.SemiBold),
+    Font(R.font.noto_sans_hk_medium, FontWeight.Bold),
+)
+
+private fun TextStyle.withAppFont() = copy(fontFamily = AppFont)
+
+private val AppTypography = Typography().run {
+    copy(
+        displayLarge = displayLarge.withAppFont(),
+        displayMedium = displayMedium.withAppFont(),
+        displaySmall = displaySmall.withAppFont(),
+        headlineLarge = headlineLarge.withAppFont(),
+        headlineMedium = headlineMedium.withAppFont(),
+        headlineSmall = headlineSmall.withAppFont(),
+        titleLarge = titleLarge.withAppFont(),
+        titleMedium = titleMedium.withAppFont(),
+        titleSmall = titleSmall.withAppFont(),
+        bodyLarge = bodyLarge.withAppFont(),
+        bodyMedium = bodyMedium.withAppFont(),
+        bodySmall = bodySmall.withAppFont(),
+        labelLarge = labelLarge.withAppFont(),
+        labelMedium = labelMedium.withAppFont(),
+        labelSmall = labelSmall.withAppFont(),
+    )
+}
+
 @Composable
 fun AllInUsTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = Colors, content = content)
+    MaterialTheme(colorScheme = Colors, typography = AppTypography, content = content)
 }

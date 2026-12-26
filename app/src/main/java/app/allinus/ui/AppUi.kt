@@ -180,7 +180,7 @@ private fun CalendarScreen(repository: LedgerRepository) {
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(
-            "${month.year}年${month.monthValue}月",
+            month.format(DateTimeFormatter.ofPattern("MMM yyyy", java.util.Locale.ENGLISH)),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(bottom = 12.dp),
         )
@@ -269,7 +269,7 @@ private fun CalendarScreen(repository: LedgerRepository) {
         }
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(selected.format(DateTimeFormatter.ofPattern("M月d日")), style = MaterialTheme.typography.titleMedium)
+            Text(dayOrdinal(selected.dayOfMonth), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { shiftForm = null; showShift = true }) { Text("新增更份") }
                 Button(onClick = { eventForm = null; showEvent = true }) { Text("新增事件") }
@@ -1067,6 +1067,17 @@ private fun TimeField(value: LocalTime, onChange: (LocalTime) -> Unit) {
             dismissButton = { TextButton(onClick = { open = false }) { Text("取消") } },
         )
     }
+}
+
+private fun dayOrdinal(day: Int): String {
+    val suffix = when {
+        day % 100 in 11..13 -> "th"
+        day % 10 == 1 -> "st"
+        day % 10 == 2 -> "nd"
+        day % 10 == 3 -> "rd"
+        else -> "th"
+    }
+    return "$day$suffix"
 }
 
 private fun shareText(context: android.content.Context, filename: String, content: String) {
