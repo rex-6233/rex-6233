@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -111,29 +112,33 @@ fun AppDialog(
     confirmEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val maxDialogHeight = (LocalConfiguration.current.screenHeightDp * 0.86f).dp
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Surface(
             modifier = Modifier
-                .padding(horizontal = 18.dp)
+                .padding(horizontal = 18.dp, vertical = 24.dp)
                 .widthIn(max = 420.dp)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .heightIn(max = maxDialogHeight),
             shape = RoundedCornerShape(28.dp),
             color = DialogColor,
         ) {
-            Column(Modifier.padding(20.dp)) {
+            Column(Modifier.padding(20.dp).fillMaxWidth()) {
                 UiText(title, style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(16.dp))
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 520.dp)
+                        .weight(1f, fill = false)
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    content = content,
-                )
+                ) {
+                    content()
+                    Spacer(Modifier.height(8.dp))
+                }
                 Spacer(Modifier.height(18.dp))
                 Row(
                     Modifier.fillMaxWidth(),
@@ -159,6 +164,7 @@ fun DialogField(
 ) {
     Column(
         modifier
+            .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(FieldColor)
             .clickable(onClick = onClick)

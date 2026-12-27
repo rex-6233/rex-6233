@@ -561,7 +561,7 @@ private fun LedgerScreen(repository: LedgerRepository, onOpenNotificationAccess:
     val expense = monthTx.filter { it.type == TxType.EXPENSE }.sumOf { it.amountCents }
     val recent = txs.take(30)
     val grouped = recent.groupBy { Instant.ofEpochMilli(it.occurredAt).atZone(HkZone).toLocalDate() }
-    LazyColumn(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+    LazyColumn(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 UiText("帳目", style = MaterialTheme.typography.headlineSmall)
