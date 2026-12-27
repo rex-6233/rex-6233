@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -49,7 +50,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
@@ -124,9 +124,9 @@ fun AllInUsRoot(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("$$ all in us", style = MaterialTheme.typography.headlineMedium)
+                UiText("$$ all in us", style = MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.height(16.dp))
-                Button(onClick = onUnlock) { Text("解鎖") }
+                Button(onClick = onUnlock) { UiText("解鎖") }
             }
             return@AllInUsTheme
         }
@@ -143,7 +143,7 @@ fun AllInUsRoot(
                             selected = tab == index,
                             onClick = { tab = index },
                             icon = { Icon(icons[index], contentDescription = label, modifier = Modifier.size(26.dp)) },
-                            label = { Text(label) },
+                            label = { UiText(label) },
                         )
                     }
                 }
@@ -187,12 +187,12 @@ private fun CalendarScreen(repository: LedgerRepository) {
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(month.format(MonthFormat), style = MaterialTheme.typography.headlineSmall)
+            UiText(month.format(MonthFormat), style = MaterialTheme.typography.headlineSmall)
             if (selected != today || month != YearMonth.from(today)) {
                 TextButton(onClick = {
                     month = YearMonth.from(today)
                     selected = today
-                }) { Text("今日") }
+                }) { UiText("今日") }
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -222,7 +222,7 @@ private fun CalendarScreen(repository: LedgerRepository) {
         ) {
             Row(Modifier.fillMaxWidth()) {
                 listOf("日", "一", "二", "三", "四", "五", "六").forEach { label ->
-                    Text(label, Modifier.weight(1f), textAlign = TextAlign.Center, color = Muted)
+                    UiText(label, Modifier.weight(1f), textAlign = TextAlign.Center, color = Muted)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -251,7 +251,7 @@ private fun CalendarScreen(repository: LedgerRepository) {
                                         .clickable { selected = date },
                                     verticalArrangement = Arrangement.Center,
                                 ) {
-                                    Text(
+                                    UiText(
                                         day.toString(),
                                         color = if (isSelected) Color.Black else Color.White,
                                         fontWeight = if (isToday || isSelected) FontWeight.Medium else FontWeight.Normal,
@@ -277,10 +277,10 @@ private fun CalendarScreen(repository: LedgerRepository) {
         }
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(selected.format(DayMonthFormat), style = MaterialTheme.typography.titleMedium)
+            UiText(selected.format(DayMonthFormat), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { shiftForm = null; showShift = true }) { Text("新增更份") }
-                Button(onClick = { eventForm = null; showEvent = true }) { Text("新增事件") }
+                OutlinedButton(onClick = { shiftForm = null; showShift = true }) { UiText("新增更份") }
+                Button(onClick = { eventForm = null; showEvent = true }) { UiText("新增事件") }
             }
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
@@ -362,10 +362,10 @@ private fun AgendaCard(time: String, title: String, detail: String, onClick: () 
         shape = RoundedCornerShape(16.dp),
     ) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(time, color = Muted, modifier = Modifier.padding(top = 2.dp))
+            UiText(time, color = Muted, modifier = Modifier.padding(top = 2.dp))
             Column {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(detail, color = Muted)
+                UiText(title, style = MaterialTheme.typography.titleMedium)
+                UiText(detail, color = Muted)
             }
         }
     }
@@ -384,8 +384,8 @@ private fun WorkScreen(repository: LedgerRepository) {
     val past = shifts.filter { it.date < today }.sortedWith(compareByDescending<ShiftEntity> { it.date }.thenByDescending { it.startHour })
     Column(Modifier.padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("返工", style = MaterialTheme.typography.headlineSmall)
-            Button(onClick = { editing = null; showForm = true }) { Text("新增更份") }
+            UiText("返工", style = MaterialTheme.typography.headlineSmall)
+            Button(onClick = { editing = null; showForm = true }) { UiText("新增更份") }
         }
         Spacer(Modifier.height(12.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
@@ -434,12 +434,12 @@ private fun ShiftCard(shift: ShiftEntity, onOpen: () -> Unit) {
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(formatIsoDate(shift.date), style = MaterialTheme.typography.titleMedium)
-                Text(Money.format(pay), style = MaterialTheme.typography.titleMedium)
+                UiText(formatIsoDate(shift.date), style = MaterialTheme.typography.titleMedium)
+                UiText(Money.format(pay), style = MaterialTheme.typography.titleMedium)
             }
-            Text(shift.title, color = Color.White)
-            Text("${shift.startHour}:00-${shift.endHour}:00  有薪 ${paid} 小時  時薪 ${Money.format(shift.hourlyRateCents)}", color = Muted)
-            Text(if (shift.mealPaid) "有飯鐘錢" else "冇飯鐘錢", color = Muted)
+            UiText(shift.title, color = Color.White)
+            UiText("${shift.startHour}:00-${shift.endHour}:00  有薪 ${paid} 小時  時薪 ${Money.format(shift.hourlyRateCents)}", color = Muted)
+            UiText(if (shift.mealPaid) "有飯鐘錢" else "冇飯鐘錢", color = Muted)
         }
     }
 }
@@ -459,8 +459,8 @@ private fun EventsScreen(repository: LedgerRepository) {
     val past = others.filter { it.dateTime.take(10) < today }.sortedByDescending { it.dateTime }
     Column(Modifier.padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("事件", style = MaterialTheme.typography.headlineSmall)
-            Button(onClick = { editing = null; showForm = true }) { Text("新增事件") }
+            UiText("事件", style = MaterialTheme.typography.headlineSmall)
+            Button(onClick = { editing = null; showForm = true }) { UiText("新增事件") }
         }
         Spacer(Modifier.height(12.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
@@ -515,10 +515,10 @@ private fun EventCard(event: EventEntity, onOpen: () -> Unit) {
         shape = RoundedCornerShape(16.dp),
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(event.title, style = MaterialTheme.typography.titleMedium)
-            Text(formatEventWhen(event.dateTime), color = Muted)
-            Text(event.category, color = Muted)
-            if (event.notes.isNotBlank()) Text(event.notes)
+            UiText(event.title, style = MaterialTheme.typography.titleMedium)
+            UiText(formatEventWhen(event.dateTime), color = Muted)
+            UiText(event.category, color = Muted)
+            if (event.notes.isNotBlank()) UiText(event.notes)
         }
     }
 }
@@ -564,41 +564,42 @@ private fun LedgerScreen(repository: LedgerRepository, onOpenNotificationAccess:
     LazyColumn(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("帳目", style = MaterialTheme.typography.headlineSmall)
-                OutlinedButton(onClick = { showMore = true }) { Text("更多") }
+                UiText("帳目", style = MaterialTheme.typography.headlineSmall)
+                OutlinedButton(onClick = { showMore = true }) { UiText("更多") }
             }
             Spacer(Modifier.height(8.dp))
-            Text(month.format(MonthFormat), color = Muted)
+            UiText(month.format(MonthFormat), color = Muted)
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text("本月收入", color = Muted)
-                    Text(Money.format(income), style = MaterialTheme.typography.titleLarge)
+                    UiText("本月收入", color = Muted)
+                    UiText(Money.format(income), style = MaterialTheme.typography.titleLarge)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("本月支出", color = Muted)
-                    Text(Money.format(expense), style = MaterialTheme.typography.titleLarge)
+                    UiText("本月支出", color = Muted)
+                    UiText(Money.format(expense), style = MaterialTheme.typography.titleLarge)
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Button(onClick = { editingTx = null; showTx = true }) { Text("手動記帳") }
-            if (!listenerOn) {
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = onOpenNotificationAccess) { Text("開啟通知存取") }
-            }
+            Button(onClick = { editingTx = null; showTx = true }) { UiText("手動記帳") }
         }
         if (pending.isNotEmpty()) {
             item { SectionTitle("待確認") }
             items(pending) { PendingRow(repository, it, accounts) }
         }
         item { SectionTitle("戶口") }
-        items(accounts) { account ->
-            AccountCard(account, installments) { openedAccount = account }
+        items(accounts.chunked(2)) { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { account ->
+                    AccountTile(account, Modifier.weight(1f)) { openedAccount = account }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
         }
         if (recent.isNotEmpty()) {
             item { SectionTitle("最近交易") }
             grouped.forEach { (date, dayTx) ->
-                item { Text(date.format(FullDateFormat), color = Muted, modifier = Modifier.padding(top = 4.dp)) }
+                item { UiText(date.format(FullDateFormat), color = Muted, modifier = Modifier.padding(top = 4.dp)) }
                 items(dayTx) { tx ->
                     TxCard(tx, accounts) { editingTx = tx; showTx = true }
                 }
@@ -606,30 +607,32 @@ private fun LedgerScreen(repository: LedgerRepository, onOpenNotificationAccess:
         }
     }
     if (showMore) {
-        AlertDialog(
-            onDismissRequest = { showMore = false },
-            title = { Text("更多") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    MoreAction("新增戶口") { showMore = false; showAccount = true }
-                    MoreAction("通知存取") { showMore = false; onOpenNotificationAccess() }
-                    MoreAction("通知來源") { showMore = false; showSources = true }
-                    MoreAction("匯出 CSV") {
-                        showMore = false
-                        scope.launch { shareText(context, "allinus-ledger.csv", repository.exportCsv()) }
-                    }
-                    MoreAction("匯出備份") {
-                        showMore = false
-                        scope.launch { shareText(context, "allinus-backup.json", repository.exportBackup()) }
-                    }
-                    MoreAction("匯入備份") {
-                        showMore = false
-                        importLauncher.launch("application/json")
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { showMore = false }) { Text("關閉") } },
-        )
+        AppDialog(
+            title = "更多",
+            onDismiss = { showMore = false },
+            confirmLabel = "關閉",
+            onConfirm = { showMore = false },
+            dismissLabel = null,
+        ) {
+            MoreTile("新增戶口") { showMore = false; showAccount = true }
+            MoreTile(if (listenerOn) "通知存取" else "開啟通知存取") {
+                showMore = false
+                onOpenNotificationAccess()
+            }
+            MoreTile("通知來源") { showMore = false; showSources = true }
+            MoreTile("匯出 CSV") {
+                showMore = false
+                scope.launch { shareText(context, "allinus-ledger.csv", repository.exportCsv()) }
+            }
+            MoreTile("匯出備份") {
+                showMore = false
+                scope.launch { shareText(context, "allinus-backup.json", repository.exportBackup()) }
+            }
+            MoreTile("匯入備份") {
+                showMore = false
+                importLauncher.launch("application/json")
+            }
+        }
     }
     if (showTx) {
         TxDialog(
@@ -657,6 +660,7 @@ private fun LedgerScreen(repository: LedgerRepository, onOpenNotificationAccess:
             account = live,
             transactions = txs.filter { it.accountId == live.id || it.counterAccountId == live.id },
             accounts = accounts,
+            installments = installments.filter { it.accountId == live.id },
             onDismiss = { openedAccount = null },
             onSave = { name, balance ->
                 scope.launch {
@@ -692,38 +696,20 @@ private fun LedgerScreen(repository: LedgerRepository, onOpenNotificationAccess:
 }
 
 @Composable
-private fun MoreAction(label: String, onClick: () -> Unit) {
-    Text(
-        label,
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 12.dp, horizontal = 4.dp),
-    )
-}
-
-@Composable
-private fun AccountCard(account: AccountEntity, installments: List<InstallmentEntity>, onOpen: () -> Unit) {
+private fun AccountTile(account: AccountEntity, modifier: Modifier, onOpen: () -> Unit) {
+    val credit = account.kind == AccountKind.CREDIT_CARD
     Card(
-        Modifier.fillMaxWidth().clickable(onClick = onOpen),
+        modifier.clickable(onClick = onOpen),
         colors = CardDefaults.cardColors(containerColor = CardColor),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (account.kind == AccountKind.CREDIT_CARD) {
-                Text(account.name, style = MaterialTheme.typography.titleMedium)
-                Text("欠款 ${Money.format(account.balanceCents, account.currency)}", style = MaterialTheme.typography.titleLarge)
-                Text("額度 ${Money.format(account.creditLimitCents ?: 0)}", color = Muted)
-                Text("可用 ${Money.format(account.availableCreditCents ?: 0)}", color = Muted)
-                Text("待入賬 ${Money.format(account.pendingCents)}", color = Muted)
-                Text("應繳 ${Money.format(account.statementDueCents ?: 0)}", color = Color.White)
-                account.statementDueDate?.let { Text("到期 ${formatIsoDate(it)}", color = Muted) }
-                installments.filter { it.accountId == account.id }.forEach {
-                    Text("${it.name}  剩餘 ${it.totalPeriods - it.paidPeriods} 期  ${Money.format(it.remainingCents)}", color = Muted)
-                }
-            } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(account.name, style = MaterialTheme.typography.titleMedium)
-                    Text("結餘 ${Money.format(account.balanceCents, account.currency)}")
-                }
-            }
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            UiText(account.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            UiText(if (credit) "欠款" else "結餘", color = Muted, style = MaterialTheme.typography.bodySmall)
+            UiText(
+                Money.format(account.balanceCents, account.currency),
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
     }
 }
@@ -738,11 +724,11 @@ private fun TxCard(tx: TxEntity, accounts: List<AccountEntity>, onOpen: () -> Un
     ) {
         Row(Modifier.padding(14.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column(Modifier.weight(1f)) {
-                Text("${tx.category}  ${tx.merchant}".trim())
-                Text("$account  ${tx.type}", color = Muted)
-                Text(formatInstant(tx.occurredAt), color = Muted)
+                UiText("${tx.category}  ${tx.merchant}".trim())
+                UiText("$account  ${tx.type}", color = Muted)
+                UiText(formatInstant(tx.occurredAt), color = Muted)
             }
-            Text(displayAmount(tx), style = MaterialTheme.typography.titleMedium)
+            UiText(displayAmount(tx), style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -756,17 +742,17 @@ private fun PendingRow(repository: LedgerRepository, capture: CaptureEntity, acc
     var category by remember(capture.id) { mutableStateOf("其他") }
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = CardColor), shape = RoundedCornerShape(16.dp)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(capture.title)
-            Text(capture.text, color = Muted)
-            Text(capture.amountCents?.let { Money.format(it, capture.currency) } ?: "金額未明")
+            UiText(capture.title)
+            UiText(capture.text, color = Muted)
+            UiText(capture.amountCents?.let { Money.format(it, capture.currency) } ?: "金額未明")
             SelectField("戶口", accountName, accounts.map { it.name }) { accountName = it }
             SelectField("類別", category, LedgerRepository.categories) { category = it }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
                     val accountId = accounts.firstOrNull { it.name == accountName }?.id ?: return@Button
                     scope.launch { repository.confirmCapture(capture, accountId, category) }
-                }) { Text("入帳") }
-                TextButton(onClick = { scope.launch { repository.ignoreCapture(capture) } }) { Text("忽略") }
+                }) { UiText("入帳") }
+                TextButton(onClick = { scope.launch { repository.ignoreCapture(capture) } }) { UiText("忽略") }
             }
         }
     }
@@ -777,43 +763,87 @@ private fun AccountDetailDialog(
     account: AccountEntity,
     transactions: List<TxEntity>,
     accounts: List<AccountEntity>,
+    installments: List<InstallmentEntity>,
     onDismiss: () -> Unit,
     onSave: (String, Long) -> Unit,
     onOpenTx: (TxEntity) -> Unit,
 ) {
     var name by remember(account.id) { mutableStateOf(account.name) }
     var balance by remember(account.id) { mutableStateOf(Money.centsToPlain(account.balanceCents)) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(account.name) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("名稱") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(
-                    balance,
-                    { balance = it },
-                    label = { Text(if (account.kind == AccountKind.CREDIT_CARD) "欠款" else "結餘") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-                transactions.take(20).forEach { tx ->
-                    TxCard(tx, accounts) { onOpenTx(tx) }
+    val credit = account.kind == AccountKind.CREDIT_CARD
+    AppDialog(
+        title = account.name,
+        onDismiss = onDismiss,
+        confirmLabel = "儲存",
+        onConfirm = {
+            val cents = Money.parseToCents(balance) ?: return@AppDialog
+            onSave(name.trim().ifBlank { account.name }, cents)
+        },
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color(0xFF2A2A2A))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            UiText(if (credit) "欠款" else "結餘", color = Muted)
+            UiText(Money.format(account.balanceCents, account.currency), style = MaterialTheme.typography.headlineSmall)
+        }
+        if (credit) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatBlock("額度", Money.format(account.creditLimitCents ?: 0), Modifier.weight(1f))
+                StatBlock("可用", Money.format(account.availableCreditCents ?: 0), Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatBlock("待入賬", Money.format(account.pendingCents), Modifier.weight(1f))
+                StatBlock("應繳", Money.format(account.statementDueCents ?: 0), Modifier.weight(1f))
+            }
+            account.statementDueDate?.let { StatBlock("到期", formatIsoDate(it), Modifier.fillMaxWidth()) }
+            installments.forEach { plan ->
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color(0xFF2A2A2A))
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    UiText(plan.name, style = MaterialTheme.typography.titleMedium)
+                    UiText("剩餘 ${plan.totalPeriods - plan.paidPeriods} 期", color = Muted)
+                    UiText(Money.format(plan.remainingCents), style = MaterialTheme.typography.titleMedium)
                 }
             }
-        },
-        confirmButton = {
-            Button(onClick = {
-                val cents = Money.parseToCents(balance) ?: return@Button
-                onSave(name.trim().ifBlank { account.name }, cents)
-            }) { Text("儲存") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
-    )
+        }
+        PlainField(name, { name = it }, "名稱")
+        NumberField(balance, { balance = it }, if (credit) "欠款" else "結餘")
+        if (transactions.isNotEmpty()) {
+            UiText("最近交易", color = Muted, modifier = Modifier.padding(top = 4.dp))
+            transactions.take(20).forEach { tx ->
+                TxCard(tx, accounts) { onOpenTx(tx) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatBlock(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF2A2A2A))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        UiText(label, color = Muted, style = MaterialTheme.typography.bodySmall)
+        UiText(value, style = MaterialTheme.typography.titleMedium)
+    }
 }
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
+    UiText(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
 }
 
 @Composable
@@ -834,45 +864,44 @@ private fun ShiftDialog(
     var allowance by remember { mutableStateOf(initial?.allowanceCents?.let { Money.centsToPlain(it) } ?: "0.00") }
     var employerId by remember { mutableStateOf(initial?.employerId ?: employers.firstOrNull()?.id ?: 0L) }
     val employerName = employers.firstOrNull { it.id == employerId }?.name.orEmpty()
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "新增更份" else "修改更份") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (employers.isNotEmpty()) {
-                    SelectField("僱主", employerName, employers.map { it.name }) { name ->
-                        employerId = employers.first { it.name == name }.id
-                    }
-                }
-                DateField(date) { date = it }
-                HourField("返工", start) { start = it }
-                HourField("收工", end) { end = it }
-                OutlinedTextField(title, { title = it }, label = { Text("標題") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(rate, { rate = it }, label = { Text("時薪") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(allowance, { allowance = it }, label = { Text("其他津貼") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                CheckRow("有飯鐘錢", mealPaid) { mealPaid = it }
-                if (onDelete != null) TextButton(onClick = onDelete) { Text("刪除") }
+    AppDialog(
+        title = if (initial == null) "新增更份" else "修改更份",
+        onDismiss = onDismiss,
+        confirmLabel = "儲存",
+        onConfirm = {
+            onSave(
+                ShiftEntity(
+                    id = initial?.id ?: 0,
+                    employerId = employerId,
+                    date = date.toString(),
+                    startHour = start,
+                    endHour = end,
+                    title = title,
+                    mealPaid = mealPaid,
+                    hourlyRateCents = Money.parseToCents(rate) ?: 0,
+                    allowanceCents = Money.parseToCents(allowance) ?: 0,
+                ),
+            )
+        },
+    ) {
+        if (employers.isNotEmpty()) {
+            SelectField("僱主", employerName, employers.map { it.name }) { name ->
+                employerId = employers.first { it.name == name }.id
             }
-        },
-        confirmButton = {
-            Button(onClick = {
-                onSave(
-                    ShiftEntity(
-                        id = initial?.id ?: 0,
-                        employerId = employerId,
-                        date = date.toString(),
-                        startHour = start,
-                        endHour = end,
-                        title = title,
-                        mealPaid = mealPaid,
-                        hourlyRateCents = Money.parseToCents(rate) ?: 0,
-                        allowanceCents = Money.parseToCents(allowance) ?: 0,
-                    ),
-                )
-            }) { Text("儲存") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
-    )
+        }
+        DateField(date) { date = it }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            HourField("返工", start, Modifier.weight(1f)) { start = it }
+            HourField("收工", end, Modifier.weight(1f)) { end = it }
+        }
+        PlainField(title, { title = it }, "標題")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            NumberField(rate, { rate = it }, "時薪", Modifier.weight(1f))
+            NumberField(allowance, { allowance = it }, "其他津貼", Modifier.weight(1f))
+        }
+        CheckRow("有飯鐘錢", mealPaid) { mealPaid = it }
+        if (onDelete != null) TextButton(onClick = onDelete) { UiText("刪除") }
+    }
 }
 
 @Composable
@@ -894,12 +923,12 @@ private fun EventDialog(
     var remind by remember { mutableStateOf(initial?.remind ?: (category == "生日")) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "新增事件" else "修改事件") },
+        title = { UiText(if (initial == null) "新增事件" else "修改事件") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 DateField(date) { date = it }
                 TimeField(time) { time = it }
-                OutlinedTextField(title, { title = it }, label = { Text("標題") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(title, { title = it }, label = { UiText("標題") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 SelectField("類別", category, LedgerRepository.eventCategories) {
                     category = it
                     if (it == "生日") {
@@ -907,10 +936,10 @@ private fun EventDialog(
                         remind = true
                     }
                 }
-                OutlinedTextField(notes, { notes = it }, label = { Text("備註") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(notes, { notes = it }, label = { UiText("備註") }, modifier = Modifier.fillMaxWidth())
                 CheckRow("每年重複", yearly) { yearly = it }
                 CheckRow("提醒", remind) { remind = it }
-                if (onDelete != null) TextButton(onClick = onDelete) { Text("刪除") }
+                if (onDelete != null) TextButton(onClick = onDelete) { UiText("刪除") }
             }
         },
         confirmButton = {
@@ -926,9 +955,9 @@ private fun EventDialog(
                         remind = remind,
                     ),
                 )
-            }) { Text("儲存") }
+            }) { UiText("儲存") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        dismissButton = { TextButton(onClick = onDismiss) { UiText("取消") } },
     )
 }
 
@@ -953,83 +982,78 @@ private fun TxDialog(
     val accountName = accounts.firstOrNull { it.id == accountId }?.name.orEmpty()
     val counterName = accounts.firstOrNull { it.id == counterId }?.name.orEmpty()
     val editingAdjustment = initial?.type == TxType.ADJUSTMENT
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "手動記帳" else "修改交易") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (!editingAdjustment) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(TxType.EXPENSE, TxType.INCOME, TxType.TRANSFER).forEach { option ->
-                            val selected = type == option
-                            Box(
-                                Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (selected) Color.White else Color(0xFF2A2A2A))
-                                    .clickable { type = option }
-                                    .padding(vertical = 10.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(option.name, color = if (selected) Color.Black else Color.White)
-                            }
-                        }
+    AppDialog(
+        title = if (initial == null) "手動記帳" else "修改交易",
+        onDismiss = onDismiss,
+        confirmLabel = if (initial == null) "入帳" else "儲存",
+        onConfirm = {
+            val cents = Money.parseToCents(amount) ?: return@AppDialog
+            val signed = if (editingAdjustment && (initial?.amountCents ?: 0) < 0) -kotlin.math.abs(cents) else cents
+            onSave(
+                TxEntity(
+                    id = initial?.id ?: 0,
+                    type = if (editingAdjustment) TxType.ADJUSTMENT else type,
+                    amountCents = signed,
+                    currency = initial?.currency ?: "HKD",
+                    accountId = accountId,
+                    counterAccountId = if (type == TxType.TRANSFER) counterId else null,
+                    category = if (type == TxType.TRANSFER) "轉帳" else category,
+                    merchant = merchant,
+                    note = initial?.note ?: "",
+                    occurredAt = LocalDateTime.of(date, time).atZone(HkZone).toInstant().toEpochMilli(),
+                    sourcePackage = initial?.sourcePackage,
+                    sourceKey = initial?.sourceKey,
+                    payslipId = initial?.payslipId,
+                ),
+            )
+        },
+    ) {
+        if (!editingAdjustment) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(TxType.EXPENSE, TxType.INCOME, TxType.TRANSFER).forEach { option ->
+                    val selected = type == option
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (selected) Color.White else Color(0xFF2A2A2A))
+                            .clickable { type = option }
+                            .padding(vertical = 12.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        UiText(option.name, color = if (selected) Color.Black else Color.White)
                     }
                 }
-                OutlinedTextField(amount, { amount = it }, label = { Text("金額") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(merchant, { merchant = it }, label = { Text("商戶／備註") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                DateField(date) { date = it }
-                TimeField(time) { time = it }
-                SelectField("戶口", accountName, accounts.map { it.name }) { name ->
-                    accountId = accounts.first { it.name == name }.id
-                }
-                if (type == TxType.TRANSFER) {
-                    SelectField("轉入戶口", counterName, accounts.map { it.name }) { name ->
-                        counterId = accounts.first { it.name == name }.id
-                    }
-                } else if (!editingAdjustment) {
-                    SelectField("類別", category, LedgerRepository.categories) { category = it }
-                }
-                if (onDelete != null) TextButton(onClick = onDelete) { Text("刪除") }
             }
-        },
-        confirmButton = {
-            Button(onClick = {
-                val cents = Money.parseToCents(amount) ?: return@Button
-                val signed = if (editingAdjustment && (initial?.amountCents ?: 0) < 0) -kotlin.math.abs(cents) else cents
-                onSave(
-                    TxEntity(
-                        id = initial?.id ?: 0,
-                        type = if (editingAdjustment) TxType.ADJUSTMENT else type,
-                        amountCents = signed,
-                        currency = initial?.currency ?: "HKD",
-                        accountId = accountId,
-                        counterAccountId = if (type == TxType.TRANSFER) counterId else null,
-                        category = if (type == TxType.TRANSFER) "轉帳" else category,
-                        merchant = merchant,
-                        note = initial?.note ?: "",
-                        occurredAt = LocalDateTime.of(date, time).atZone(HkZone).toInstant().toEpochMilli(),
-                        sourcePackage = initial?.sourcePackage,
-                        sourceKey = initial?.sourceKey,
-                        payslipId = initial?.payslipId,
-                    ),
-                )
-            }) { Text(if (initial == null) "入帳" else "儲存") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
-    )
+        }
+        NumberField(amount, { amount = it }, "金額")
+        PlainField(merchant, { merchant = it }, "商戶／備註")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            DateField(date, Modifier.weight(1f)) { date = it }
+            TimeField(time, Modifier.weight(1f)) { time = it }
+        }
+        SelectField("戶口", accountName, accounts.map { it.name }) { name ->
+            accountId = accounts.first { it.name == name }.id
+        }
+        if (type == TxType.TRANSFER) {
+            SelectField("轉入戶口", counterName, accounts.map { it.name }) { name ->
+                counterId = accounts.first { it.name == name }.id
+            }
+        } else if (!editingAdjustment) {
+            SelectField("類別", category, LedgerRepository.categories) { category = it }
+        }
+        if (onDelete != null) TextButton(onClick = onDelete) { UiText("刪除") }
+    }
 }
 
 @Composable
 private fun SelectField(label: String, value: String, options: List<String>, onSelect: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
-        Text("$label  $value")
-    }
+    DialogField(label, value.ifBlank { "—" }, onClick = { open = true })
     if (open) {
         AlertDialog(
             onDismissRequest = { open = false },
-            title = { Text(label) },
+            title = { UiText(label) },
             text = {
                 Column(
                     Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
@@ -1048,12 +1072,12 @@ private fun SelectField(label: String, value: String, options: List<String>, onS
                                 }
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                         ) {
-                            Text(option, color = if (selected) Color.Black else Color.White)
+                            UiText(option, color = if (selected) Color.Black else Color.White)
                         }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { open = false }) { Text("取消") } },
+            confirmButton = { TextButton(onClick = { open = false }) { UiText("取消") } },
         )
     }
 }
@@ -1068,18 +1092,18 @@ private fun AccountDialog(onDismiss: () -> Unit, onSave: (AccountEntity) -> Unit
     var limit by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("新增戶口") },
+        title = { UiText("新增戶口") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("名稱") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(name, { name = it }, label = { UiText("名稱") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 SelectField("種類", kindLabel(kind), AccountKind.entries.map { kindLabel(it) }) { label ->
                     kind = AccountKind.entries.first { kindLabel(it) == label }
                 }
-                OutlinedTextField(balance, { balance = it }, label = { Text("起始結餘／欠款") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(balance, { balance = it }, label = { UiText("起始結餘／欠款") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 if (kind == AccountKind.CREDIT_CARD) {
                     SelectField("發卡機構", issuer, LedgerRepository.cardIssuers) { issuer = it }
-                    OutlinedTextField(last4, { last4 = it }, label = { Text("尾數") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    OutlinedTextField(limit, { limit = it }, label = { Text("信用額") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(last4, { last4 = it }, label = { UiText("尾數") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(limit, { limit = it }, label = { UiText("信用額") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 }
             }
         },
@@ -1098,9 +1122,9 @@ private fun AccountDialog(onDismiss: () -> Unit, onSave: (AccountEntity) -> Unit
                         availableCreditCents = if (kind == AccountKind.CREDIT_CARD && limitCents != null) limitCents - cents else null,
                     ),
                 )
-            }) { Text("儲存") }
+            }) { UiText("儲存") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        dismissButton = { TextButton(onClick = onDismiss) { UiText("取消") } },
     )
 }
 
@@ -1117,10 +1141,10 @@ private fun PayScreen(repository: LedgerRepository) {
     val month = YearMonth.now(HkZone)
     Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("人工", style = MaterialTheme.typography.headlineSmall)
+            UiText("人工", style = MaterialTheme.typography.headlineSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = { editingEmployer = null; showEmployer = true }) { Text("新增僱主") }
-                Button(onClick = { showPayslip = true }, enabled = employers.isNotEmpty()) { Text("新增糧單") }
+                OutlinedButton(onClick = { editingEmployer = null; showEmployer = true }) { UiText("新增僱主") }
+                Button(onClick = { showPayslip = true }, enabled = employers.isNotEmpty()) { UiText("新增糧單") }
             }
         }
         employers.forEach { employer ->
@@ -1141,10 +1165,10 @@ private fun PayScreen(repository: LedgerRepository) {
                 shape = RoundedCornerShape(16.dp),
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(employer.name, style = MaterialTheme.typography.titleMedium)
-                    expected.forEach { Text(it, color = Muted) }
-                    Text("估計實收", color = Muted)
-                    Text(net, style = MaterialTheme.typography.titleLarge)
+                    UiText(employer.name, style = MaterialTheme.typography.titleMedium)
+                    expected.forEach { UiText(it, color = Muted) }
+                    UiText("估計實收", color = Muted)
+                    UiText(net, style = MaterialTheme.typography.titleLarge)
                 }
             }
         }
@@ -1155,9 +1179,9 @@ private fun PayScreen(repository: LedgerRepository) {
                 shape = RoundedCornerShape(16.dp),
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("${formatIsoDate(slip.periodStart)} 至 ${formatIsoDate(slip.periodEnd)}", style = MaterialTheme.typography.titleMedium)
-                    Text("出糧 ${formatIsoDate(slip.payDate)}", color = Muted)
-                    Text("實收 ${Money.format(slip.netCents)}", style = MaterialTheme.typography.titleMedium)
+                    UiText("${formatIsoDate(slip.periodStart)} 至 ${formatIsoDate(slip.periodEnd)}", style = MaterialTheme.typography.titleMedium)
+                    UiText("出糧 ${formatIsoDate(slip.payDate)}", color = Muted)
+                    UiText("實收 ${Money.format(slip.netCents)}", style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -1178,23 +1202,23 @@ private fun PayScreen(repository: LedgerRepository) {
         val employer = employers.firstOrNull { it.id == slip.employerId }?.name.orEmpty()
         AlertDialog(
             onDismissRequest = { openedSlip = null },
-            title = { Text("糧單") },
+            title = { UiText("糧單") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(employer, style = MaterialTheme.typography.titleMedium)
-                    Text("${formatIsoDate(slip.periodStart)} 至 ${formatIsoDate(slip.periodEnd)}", color = Muted)
-                    Text("出糧 ${formatIsoDate(slip.payDate)}", color = Muted)
-                    Text("總工時 ${slip.hours}")
-                    Text("時薪收入 ${Money.format(slip.hourlyIncomeCents)}")
-                    Text("津貼 ${Money.format(slip.allowanceCents)}")
-                    Text("其他收入 ${Money.format(slip.otherIncomeCents)}")
-                    Text("強積金 ${Money.format(slip.mpfEmployeeCents)}")
-                    Text("稅 ${Money.format(slip.taxCents)}")
-                    Text("其他扣減 ${Money.format(slip.otherDeductionCents)}")
-                    Text("實收 ${Money.format(slip.netCents)}", style = MaterialTheme.typography.titleLarge)
+                    UiText(employer, style = MaterialTheme.typography.titleMedium)
+                    UiText("${formatIsoDate(slip.periodStart)} 至 ${formatIsoDate(slip.periodEnd)}", color = Muted)
+                    UiText("出糧 ${formatIsoDate(slip.payDate)}", color = Muted)
+                    UiText("總工時 ${slip.hours}")
+                    UiText("時薪收入 ${Money.format(slip.hourlyIncomeCents)}")
+                    UiText("津貼 ${Money.format(slip.allowanceCents)}")
+                    UiText("其他收入 ${Money.format(slip.otherIncomeCents)}")
+                    UiText("強積金 ${Money.format(slip.mpfEmployeeCents)}")
+                    UiText("稅 ${Money.format(slip.taxCents)}")
+                    UiText("其他扣減 ${Money.format(slip.otherDeductionCents)}")
+                    UiText("實收 ${Money.format(slip.netCents)}", style = MaterialTheme.typography.titleLarge)
                 }
             },
-            confirmButton = { TextButton(onClick = { openedSlip = null }) { Text("關閉") } },
+            confirmButton = { TextButton(onClick = { openedSlip = null }) { UiText("關閉") } },
         )
     }
 }
@@ -1207,18 +1231,18 @@ private fun SourcesDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("通知來源") },
+        title = { UiText("通知來源") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 sources.forEach { source ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(source.label)
+                        UiText(source.label)
                         Switch(checked = source.enabled, onCheckedChange = { onToggle(source, it) })
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("完成") } },
+        confirmButton = { TextButton(onClick = onDismiss) { UiText("完成") } },
     )
 }
 
@@ -1236,10 +1260,10 @@ private fun EmployerDialog(
     val accountName = banks.firstOrNull { it.id == accountId }?.name.orEmpty()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "新增僱主" else "修改僱主") },
+        title = { UiText(if (initial == null) "新增僱主" else "修改僱主") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("名稱") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(name, { name = it }, label = { UiText("名稱") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 SelectField("出糧週期", cycleLabel(cycle), PayCycle.entries.map { cycleLabel(it) }) { label ->
                     cycle = PayCycle.entries.first { cycleLabel(it) == label }
                 }
@@ -1262,9 +1286,9 @@ private fun EmployerDialog(
                         lastHourlyRateCents = initial?.lastHourlyRateCents ?: 0,
                     ),
                 )
-            }) { Text("儲存") }
+            }) { UiText("儲存") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        dismissButton = { TextButton(onClick = onDismiss) { UiText("取消") } },
     )
 }
 
@@ -1299,21 +1323,21 @@ private fun PayslipDialog(
         (Money.parseToCents(mpf) ?: 0) - (Money.parseToCents(tax) ?: 0) - (Money.parseToCents(otherDeduction) ?: 0)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("糧單") },
+        title = { UiText("糧單") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SelectField("僱主", employer.name, employers.map { it.name }) { name ->
                     employerId = employers.first { it.name == name }.id
                 }
                 DateField(payDate) { payDate = it }
-                OutlinedTextField(hours, { hours = it }, label = { Text("總工時") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(income, { income = it }, label = { Text("時薪收入") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(allowance, { allowance = it }, label = { Text("津貼") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(otherIncome, { otherIncome = it }, label = { Text("其他收入") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(mpf, { mpf = it }, label = { Text("強積金") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(tax, { tax = it }, label = { Text("稅") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                OutlinedTextField(otherDeduction, { otherDeduction = it }, label = { Text("其他扣減") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                Text("實收 ${Money.format(net)}", style = MaterialTheme.typography.titleMedium)
+                OutlinedTextField(hours, { hours = it }, label = { UiText("總工時") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(income, { income = it }, label = { UiText("時薪收入") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(allowance, { allowance = it }, label = { UiText("津貼") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(otherIncome, { otherIncome = it }, label = { UiText("其他收入") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(mpf, { mpf = it }, label = { UiText("強積金") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(tax, { tax = it }, label = { UiText("稅") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(otherDeduction, { otherDeduction = it }, label = { UiText("其他扣減") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                UiText("實收 ${Money.format(net)}", style = MaterialTheme.typography.titleMedium)
                 CheckRow("入帳到出糧戶口", post) { post = it }
             }
         },
@@ -1337,34 +1361,32 @@ private fun PayslipDialog(
                     ),
                     post,
                 )
-            }) { Text("儲存") }
+            }) { UiText("儲存") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        dismissButton = { TextButton(onClick = onDismiss) { UiText("取消") } },
     )
 }
 
 @Composable
-private fun DateField(value: LocalDate, onChange: (LocalDate) -> Unit) {
+private fun DateField(value: LocalDate, modifier: Modifier = Modifier, onChange: (LocalDate) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
-        Text("日期  ${value.format(FullDateFormat)}")
-    }
+    DialogField("日期", value.format(FullDateFormat), onClick = { open = true }, modifier = modifier)
     if (open) {
         var month by remember { mutableStateOf(YearMonth.from(value)) }
         var picked by remember { mutableStateOf(value) }
         AlertDialog(
             onDismissRequest = { open = false },
-            title = { Text("日期") },
+            title = { UiText("日期") },
             text = {
                 Column {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { month = month.minusMonths(1) }) { Text("上月") }
-                        Text(month.format(MonthFormat), style = MaterialTheme.typography.titleMedium)
-                        TextButton(onClick = { month = month.plusMonths(1) }) { Text("下月") }
+                        TextButton(onClick = { month = month.minusMonths(1) }) { UiText("上月") }
+                        UiText(month.format(MonthFormat), style = MaterialTheme.typography.titleMedium)
+                        TextButton(onClick = { month = month.plusMonths(1) }) { UiText("下月") }
                     }
                     Row(Modifier.fillMaxWidth()) {
                         listOf("日", "一", "二", "三", "四", "五", "六").forEach { label ->
-                            Text(label, Modifier.weight(1f), textAlign = TextAlign.Center, color = Muted)
+                            UiText(label, Modifier.weight(1f), textAlign = TextAlign.Center, color = Muted)
                         }
                     }
                     val lead = month.atDay(1).dayOfWeek.value % 7
@@ -1386,7 +1408,7 @@ private fun DateField(value: LocalDate, onChange: (LocalDate) -> Unit) {
                                                 .clickable { picked = date },
                                             contentAlignment = Alignment.Center,
                                         ) {
-                                            Text(day.toString(), color = if (selected) Color.Black else Color.White)
+                                            UiText(day.toString(), color = if (selected) Color.Black else Color.White)
                                         }
                                     }
                                 }
@@ -1399,39 +1421,67 @@ private fun DateField(value: LocalDate, onChange: (LocalDate) -> Unit) {
                 Button(onClick = {
                     onChange(picked)
                     open = false
-                }) { Text("確定") }
+                }) { UiText("確定") }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { open = false }) { UiText("取消") } },
         )
     }
 }
 
 @Composable
-private fun HourField(label: String, value: Int, onChange: (Int) -> Unit) {
-    SelectField(label, "$value:00", (0..23).map { "$it:00" }) { chosen ->
-        onChange(chosen.substringBefore(":").toInt())
+private fun HourField(label: String, value: Int, modifier: Modifier = Modifier, onChange: (Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    DialogField(label, "$value:00", onClick = { open = true }, modifier = modifier)
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { UiText(label) },
+            text = {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    (0..23).forEach { hour ->
+                        val option = "$hour:00"
+                        val selected = hour == value
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (selected) Color.White else Color(0xFF2A2A2A))
+                                .clickable {
+                                    onChange(hour)
+                                    open = false
+                                }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                        ) {
+                            UiText(option, color = if (selected) Color.Black else Color.White)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { open = false }) { UiText("取消") } },
+        )
     }
 }
 
 @Composable
-private fun TimeField(value: LocalTime, onChange: (LocalTime) -> Unit) {
+private fun TimeField(value: LocalTime, modifier: Modifier = Modifier, onChange: (LocalTime) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
-        Text("時間  ${value.format(TimeFormat)}")
-    }
+    DialogField("時間", value.format(TimeFormat), onClick = { open = true }, modifier = modifier)
     if (open) {
         val state = rememberTimePickerState(initialHour = value.hour, initialMinute = value.minute, is24Hour = true)
         AlertDialog(
             onDismissRequest = { open = false },
-            title = { Text("時間") },
+            title = { UiText("時間") },
             text = { TimePicker(state) },
             confirmButton = {
                 Button(onClick = {
                     onChange(LocalTime.of(state.hour, state.minute))
                     open = false
-                }) { Text("確定") }
+                }) { UiText("確定") }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { open = false }) { UiText("取消") } },
         )
     }
 }
@@ -1443,7 +1493,7 @@ private fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Uni
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked, onChange)
-        Text(label)
+        UiText(label)
     }
 }
 
@@ -1451,9 +1501,9 @@ private fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Uni
 private fun ConfirmDelete(message: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(message) },
-        confirmButton = { Button(onClick = onConfirm) { Text("刪除") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        title = { UiText(message) },
+        confirmButton = { Button(onClick = onConfirm) { UiText("刪除") } },
+        dismissButton = { TextButton(onClick = onDismiss) { UiText("取消") } },
     )
 }
 

@@ -51,6 +51,13 @@ private val AppFont = FontFamily(
     Font(R.font.noto_sans_hk_medium, FontWeight.Bold),
 )
 
+val PixelFont = FontFamily(
+    Font(R.font.press_start_2p, FontWeight.Normal),
+    Font(R.font.press_start_2p, FontWeight.Medium),
+    Font(R.font.press_start_2p, FontWeight.SemiBold),
+    Font(R.font.press_start_2p, FontWeight.Bold),
+)
+
 private fun TextStyle.withAppFont() = copy(fontFamily = AppFont, fontFeatureSettings = "tnum")
 
 private val AppTypography = Typography().run {
