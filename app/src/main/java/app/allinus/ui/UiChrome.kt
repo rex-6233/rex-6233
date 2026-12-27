@@ -27,43 +27,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
-private val NumberChars = setOf('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '$', '.', ',', ':', '-', '+')
 private val DialogColor = Color(0xFF1C1C1C)
 private val FieldColor = Color(0xFF2A2A2A)
 private val Muted = Color(0xFFBDBDBD)
-
-fun pixelize(text: String, pixelSize: TextUnit = TextUnit.Unspecified): AnnotatedString = buildAnnotatedString {
-    var index = 0
-    while (index < text.length) {
-        val pixel = text[index] in NumberChars
-        var end = index + 1
-        while (end < text.length && (text[end] in NumberChars) == pixel) end++
-        val chunk = text.substring(index, end)
-        if (pixel) {
-            withStyle(SpanStyle(fontFamily = PixelFont, fontSize = pixelSize, letterSpacing = 0.sp)) {
-                append(chunk)
-            }
-        } else {
-            append(chunk)
-        }
-        index = end
-    }
-}
 
 @Composable
 fun UiText(
@@ -77,20 +53,8 @@ fun UiText(
     maxLines: Int = Int.MAX_VALUE,
     style: TextStyle = LocalTextStyle.current,
 ) {
-    val merged = style.merge(
-        TextStyle(
-            color = color,
-            fontSize = fontSize,
-            fontWeight = fontWeight,
-            textAlign = textAlign ?: TextAlign.Unspecified,
-        ),
-    )
-    val pixelSize = when {
-        merged.fontSize == TextUnit.Unspecified -> 13.sp
-        else -> (merged.fontSize.value * 0.78f).sp
-    }
     Text(
-        text = pixelize(text, pixelSize),
+        text = text,
         modifier = modifier,
         color = color,
         fontSize = fontSize,
@@ -189,7 +153,7 @@ fun NumberField(
         label = { UiText(label) },
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
-        textStyle = MaterialTheme.typography.titleMedium.copy(fontFamily = PixelFont, fontSize = 14.sp),
+        textStyle = MaterialTheme.typography.titleMedium.copy(fontFamily = AppFont),
     )
 }
 

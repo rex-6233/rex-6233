@@ -44,21 +44,14 @@ private val Colors = darkColorScheme(
     scrim = Color.Black,
 )
 
-private val AppFont = FontFamily(
-    Font(R.font.noto_sans_hk_regular, FontWeight.Normal),
-    Font(R.font.noto_sans_hk_medium, FontWeight.Medium),
-    Font(R.font.noto_sans_hk_medium, FontWeight.SemiBold),
-    Font(R.font.noto_sans_hk_medium, FontWeight.Bold),
+val AppFont = FontFamily(
+    Font(R.font.masa_font_regular, FontWeight.Normal),
+    Font(R.font.masa_font_medium, FontWeight.Medium),
+    Font(R.font.masa_font_medium, FontWeight.SemiBold),
+    Font(R.font.masa_font_medium, FontWeight.Bold),
 )
 
-val PixelFont = FontFamily(
-    Font(R.font.press_start_2p, FontWeight.Normal),
-    Font(R.font.press_start_2p, FontWeight.Medium),
-    Font(R.font.press_start_2p, FontWeight.SemiBold),
-    Font(R.font.press_start_2p, FontWeight.Bold),
-)
-
-private fun TextStyle.withAppFont() = copy(fontFamily = AppFont, fontFeatureSettings = "tnum")
+private fun TextStyle.withAppFont() = copy(fontFamily = AppFont)
 
 private val AppTypography = Typography().run {
     copy(
